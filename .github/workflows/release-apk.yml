@@ -53,6 +53,13 @@ jobs:
           flutter analyze --no-fatal-infos
           flutter test
 
+      - name: Generate launcher icons if missing
+        run: |
+          if [ ! -f android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png ]; then
+            flutter create --platforms=android --project-name simple_auth_app /tmp/icon-gen
+            cp -r /tmp/icon-gen/android/app/src/main/res/mipmap-* android/app/src/main/res/
+          fi
+
       - name: Build release APK
         run: flutter build apk --release --dart-define-from-file=env.json
 
