@@ -9,6 +9,7 @@ import '../widgets/auth_card.dart';
 import '../widgets/brutalist_text_field.dart';
 import '../widgets/gradient_auth_button.dart';
 import '../widgets/neo_tokyo_background.dart';
+import '../../../home/presentation/pages/home_page.dart';
 import 'sign_up_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -52,8 +53,13 @@ class _LoginPageState extends State<LoginPage> {
           child: BlocListener<AuthCubit, AuthState>(
             listener: (context, state) {
               if (state.isSignUp) return;
-              if (state.status == AuthStatus.success ||
-                  state.status == AuthStatus.failure) {
+              if (state.status == AuthStatus.success && state.user != null) {
+                final user = state.user!;
+                context.read<AuthCubit>().reset();
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => HomePage(user: user)),
+                );
+              } else if (state.status == AuthStatus.failure) {
                 _showMessage(state.message ?? '');
                 context.read<AuthCubit>().reset();
               }

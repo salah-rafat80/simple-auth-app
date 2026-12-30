@@ -58,4 +58,30 @@ class SupabaseAuthDataSource {
     if (rows.isEmpty) return null;
     return rows.first;
   }
+
+  /// Every profile row. Row Level Security only returns all rows when
+  /// the signed-in user is an admin; anyone else gets just their own.
+  Future<List<Map<String, dynamic>>> fetchAllProfiles() async {
+    final rows = await _client
+        .from('profiles')
+        .select()
+        .order('created_at', ascending: true);
+    return rows;
+  }
+
+  /// Updates role / active status. RLS + a database trigger reject this
+  /// for non-admins, so the panel cannot be abused from a normal account.
+  Future<void> updateProfilePermissions(
+    String userId, {
+    String? role,
+    bool? isActive,
+  }) async {
+    await _client
+        .from('profiles')
+        .update({
+          if (role != null) 'role': role,
+          if (isActive != null) 'is_active': isActive,
+        })
+        .eq('id', userId);
+  }
 }

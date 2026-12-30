@@ -53,12 +53,32 @@ lib/
 supabase/migrations/        SQL for the profiles table + RLS + trigger
 ```
 
+## Admin panel (no code needed)
+
+After signing in, an **admin** account sees an **Admin Panel** button.
+From there, every user is a card with:
+
+- **Role** dropdown — `Admin` can manage everyone, `User` is a normal account.
+- **Active** switch — turning it off blocks that account from signing in.
+
+Permissions are enforced by Row Level Security in Supabase, not just by
+hiding buttons: a normal user cannot read other profiles or change any
+role, even with the app's API key.
+
+Adding or fully deleting accounts is done in the Supabase dashboard
+under **Authentication -> Users** (free, no code). To make your own
+account an admin, run once in the SQL Editor:
+
+```sql
+update public.profiles set role = 'admin' where email = 'you@example.com';
+```
+
 ## Supabase setup (free tier is enough)
 
 1. Create a free project at [supabase.com](https://supabase.com)
    (Free plan: 500 MB database, 50,000 monthly active auth users).
-2. In the dashboard, open **SQL Editor** and run
-   `supabase/migrations/20261230000000_create_profiles.sql`.
+2. In the dashboard, open **SQL Editor** and run both files in
+   `supabase/migrations/` in order (profiles table, then admin roles).
 3. Open **Project Settings -> API** and copy the Project URL and the
    anon/publishable key.
 4. Copy `env.example.json` to `env.json` and fill in your values.

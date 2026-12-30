@@ -26,7 +26,14 @@ class AuthRepositoryImpl implements AuthRepository {
         throw const AuthFailure('Sign in failed. Please try again.');
       }
       final profile = await _dataSource.fetchProfile(user.id);
-      return AppUserModel.fromSupabase(user, profile: profile);
+      final appUser = AppUserModel.fromSupabase(user, profile: profile);
+      if (!appUser.isActive) {
+        await _dataSource.signOut();
+        throw const AuthFailure(
+          'Your account has been deactivated. Contact the admin.',
+        );
+      }
+      return appUser;
     } on AuthException catch (error) {
       throw AuthFailure(_friendlyMessage(error));
     }

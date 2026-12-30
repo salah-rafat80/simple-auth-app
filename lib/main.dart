@@ -7,6 +7,10 @@ import 'core/config/supabase_config.dart';
 import 'features/auth/data/datasources/supabase_auth_data_source.dart';
 import 'features/auth/data/repositories/auth_repository_impl.dart';
 import 'features/auth/domain/usecases/auth_usecases.dart';
+import 'features/admin/data/admin_repository_impl.dart';
+import 'features/admin/domain/admin_repository.dart';
+import 'features/admin/presentation/cubit/admin_cubit.dart';
+import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
 
 Future<void> main() async {
@@ -19,12 +23,26 @@ Future<void> main() async {
     );
   }
 
-  final authRepository = AuthRepositoryImpl(SupabaseAuthDataSource());
+  final dataSource = SupabaseAuthDataSource();
+  final authRepository = AuthRepositoryImpl(dataSource);
+  final adminRepository = AdminRepositoryImpl(dataSource);
 
   runApp(
-    BlocProvider(
-      create: (_) => AuthCubit(SignIn(authRepository), SignUp(authRepository)),
-      child: const SimpleAuthApp(),
+    MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider<AuthRepository>.value(value: authRepository),
+        RepositoryProvider<AdminRepository>.value(value: adminRepository),
+      ],
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (_) =>
+                AuthCubit(SignIn(authRepository), SignUp(authRepository)),
+          ),
+          BlocProvider(create: (_) => AdminCubit(adminRepository)),
+        ],
+        child: const SimpleAuthApp(),
+      ),
     ),
   );
 }

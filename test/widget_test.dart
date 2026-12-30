@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:simple_auth_app/app.dart';
 import 'package:simple_auth_app/features/auth/domain/entities/app_user.dart';
 import 'package:simple_auth_app/features/auth/domain/repositories/auth_repository.dart';
 import 'package:simple_auth_app/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:simple_auth_app/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:simple_auth_app/features/admin/domain/admin_repository.dart';
+import 'package:simple_auth_app/features/admin/presentation/cubit/admin_cubit.dart';
 import 'package:simple_auth_app/features/auth/presentation/widgets/gradient_auth_button.dart';
 
 /// In-memory repository so widget tests never touch the network.
@@ -15,7 +18,12 @@ class FakeAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    return AppUser(id: '1', email: email, fullName: 'Salah Rafat');
+    return AppUser(
+      id: '1',
+      email: email,
+      fullName: 'Salah Rafat',
+      role: UserRole.admin,
+    );
   }
 
   @override
@@ -37,6 +45,25 @@ class FakeAuthRepository implements AuthRepository {
   AppUser? get currentUser => null;
 }
 
+class FakeAdminRepository implements AdminRepository {
+  @override
+  Future<List<AppUser>> listUsers() async => const [
+    AppUser(
+      id: '1',
+      email: 'salah.test@example.com',
+      fullName: 'Salah Test',
+      role: UserRole.admin,
+    ),
+    AppUser(id: '2', email: 'user@example.com', fullName: 'Normal User'),
+  ];
+
+  @override
+  Future<void> setRole(String userId, UserRole role) async {}
+
+  @override
+  Future<void> setActive(String userId, bool isActive) async {}
+}
+
 void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1400);
@@ -44,9 +71,22 @@ void main() {
     addTearDown(tester.view.reset);
     final repository = FakeAuthRepository();
     await tester.pumpWidget(
-      BlocProvider(
-        create: (_) => AuthCubit(SignIn(repository), SignUp(repository)),
-        child: const SimpleAuthApp(),
+      MultiRepositoryProvider(
+        providers: [
+          RepositoryProvider<AuthRepository>.value(value: repository),
+          RepositoryProvider<AdminRepository>.value(
+            value: FakeAdminRepository(),
+          ),
+        ],
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => AuthCubit(SignIn(repository), SignUp(repository)),
+            ),
+            BlocProvider(create: (_) => AdminCubit(FakeAdminRepository())),
+          ],
+          child: const SimpleAuthApp(),
+        ),
       ),
     );
   }
@@ -101,6 +141,30 @@ void main() {
     await tester.tap(find.widgetWithText(GradientAuthButton, 'Create Account'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Welcome back'), findsOneWidget);
+  });
+
+  testWidgets('admin sees the admin panel with all users', (tester) async {
+    await pumpApp(tester);
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'salah.test@example.com');
+    await tester.enterText(fields.at(1), 'secret123');
+    await tester.tap(find.widgetWithText(GradientAuthButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome, Salah Rafat!'), findsOneWidget);
+    expect(find.text('Admin Panel'), findsOneWidget);
+
+    await tester.tap(find.text('Admin Panel'));
+    await tester.pumpAndSettle();
+    expect(find.text('Normal User'), findsOneWidget);
+    expect(find.text('Active'), findsWidgets);
+
+    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
     expect(find.text('Welcome back'), findsOneWidget);
   });
 
