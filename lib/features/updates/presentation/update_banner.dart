@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/app_theme.dart';
@@ -50,7 +49,7 @@ class _UpdateBannerState extends State<UpdateBanner> {
             Row(
               children: [
                 const Icon(
-                  LucideIcons.download,
+                  Icons.system_update_alt,
                   color: AppColors.accent2,
                   size: 20,
                 ),

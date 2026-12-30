@@ -1,7 +1,6 @@
-// From Uiverse.io by solowzrd - https://uiverse.io/solowzrd/wet-lionfish-63
-// Neo Tokyo Grid pattern, adapted from the NEONPLAY website to Flutter:
-// a fixed grid of glowing A-Z letters (64px cells) behind the content,
-// neon blue with a few pink letters, exactly like the site background.
+// Premium network background: a subtle blueprint grid with soft
+// radar rings in the top corner. Grid-pattern style adapted from
+// Uiverse.io grid backgrounds, recoloured to the network theme.
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/app_theme.dart';
@@ -17,56 +16,42 @@ class NeoTokyoBackground extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         const ColoredBox(color: AppColors.background),
-        const CustomPaint(painter: _NeoTokyoGridPainter()),
+        const CustomPaint(painter: _NetworkGridPainter()),
         child,
       ],
     );
   }
 }
 
-class _NeoTokyoGridPainter extends CustomPainter {
-  const _NeoTokyoGridPainter();
+class _NetworkGridPainter extends CustomPainter {
+  const _NetworkGridPainter();
 
-  static const double _cell = 64;
-  static const String _chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  static const double _cell = 44;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final columns = (size.width / _cell).ceil();
-    final rows = (size.height / _cell).ceil();
-
-    for (var row = 0; row < rows; row++) {
-      for (var column = 0; column < columns; column++) {
-        final index = row * columns + column;
-        final isPink = index % 17 == 8;
-        final color = isPink
-            ? AppColors.accent2.withValues(alpha: 0.35)
-            : AppColors.accent.withValues(alpha: 0.40);
-
-        final painter = TextPainter(
-          text: TextSpan(
-            text: _chars[index % _chars.length],
-            style: TextStyle(
-              fontFamily: 'monospace',
-              fontSize: 32,
-              color: color,
-              shadows: [
-                Shadow(color: color.withValues(alpha: 0.8), blurRadius: 8),
-              ],
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-
-        painter.paint(
-          canvas,
-          Offset(
-            column * _cell + (_cell - painter.width) / 2,
-            row * _cell + (_cell - painter.height) / 2,
-          ),
-        );
-      }
+    final gridPaint = Paint()
+      ..color = AppColors.accent.withValues(alpha: 0.055)
+      ..strokeWidth = 1;
+    for (var x = 0.0; x <= size.width; x += _cell) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
     }
+    for (var y = 0.0; y <= size.height; y += _cell) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+    final center = Offset(size.width * 0.92, size.height * 0.04);
+    for (var i = 1; i <= 4; i++) {
+      final ringPaint = Paint()
+        ..color = AppColors.accent2.withValues(alpha: 0.10 - i * 0.018)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4;
+      canvas.drawCircle(center, i * 64.0, ringPaint);
+    }
+    canvas.drawCircle(
+      center,
+      4,
+      Paint()..color = AppColors.accent2.withValues(alpha: 0.5),
+    );
   }
 
   @override

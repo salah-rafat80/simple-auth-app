@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<!--
+  Admin Panel — Simple Auth App (network device tracker)
+  Static single-page site served by GitHub Pages from main:/docs.
+  UI components adapted in the spirit of Uiverse.io community components
+  (glass card, clean underline inputs, toggle switch) — recoloured to a
+  premium deep-navy / teal network-admin theme. Credit: uiverse.io.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Network Devices</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root{
+    --bg:#0a1120; --bg2:#0d1628; --card:rgba(17,28,48,.72);
+    --border:rgba(45,212,191,.18); --text:#e6eef8; --muted:#8fa3bf;
+    --accent:#2dd4bf; --accent2:#22d3ee; --danger:#f87171;
+    --field:rgba(10,17,32,.85);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(34,211,238,.12), transparent 60%),
+      radial-gradient(800px 500px at -10% 110%, rgba(45,212,191,.10), transparent 60%),
+      linear-gradient(160deg,var(--bg),var(--bg2));
+    color:var(--text);min-height:100vh;
+    display:flex;align-items:flex-start;justify-content:center;
+    padding:32px 16px 64px;
+  }
+  .wrap{width:100%;max-width:880px}
+  .brand{display:flex;align-items:center;gap:14px;margin-bottom:26px}
+  .brand .mark{
+    width:48px;height:48px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 8px 24px rgba(45,212,191,.28);
+  }
+  .brand h1{font-size:22px;font-weight:700;letter-spacing:.2px}
+  .brand p{color:var(--muted);font-size:13.5px;margin-top:2px}
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:18px;
+    padding:28px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    box-shadow:0 24px 60px rgba(0,0,0,.45);
+  }
+  .card h2{font-size:19px;margin-bottom:6px}
+  .card .sub{color:var(--muted);font-size:14px;margin-bottom:22px}
+  label{display:block;font-size:13px;font-weight:600;color:var(--muted);
+    margin:16px 0 7px;letter-spacing:.3px}
+  input[type=email],input[type=password],select{
+    width:100%;background:var(--field);color:var(--text);
+    border:1px solid rgba(143,163,191,.28);border-radius:11px;
+    padding:13px 15px;font-size:15px;outline:none;transition:border-color .18s,box-shadow .18s;
+  }
+  input:focus,select:focus{border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(45,212,191,.16)}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:none;cursor:pointer;font-size:15px;font-weight:700;
+    border-radius:11px;padding:13px 20px;transition:transform .12s,opacity .12s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn-primary{width:100%;margin-top:24px;color:#04241f;
+    background:linear-gradient(90deg,var(--accent),var(--accent2));
+    box-shadow:0 10px 26px rgba(45,212,191,.30)}
+  .btn-ghost{background:rgba(143,163,191,.12);color:var(--text);
+    border:1px solid rgba(143,163,191,.30);padding:10px 16px;font-size:14px}
+  .btn-ghost:hover{border-color:var(--accent)}
+  .error{
+    display:none;margin-top:18px;padding:13px 15px;border-radius:11px;
+    background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.45);
+    color:#fecaca;font-size:14px;line-height:1.45;
+  }
+  .error.show{display:block}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    justify-content:space-between;margin-bottom:20px}
+  .toolbar .who{color:var(--muted);font-size:14px}
+  .toolbar .who b{color:var(--text)}
+  .toolbar .actions{display:flex;gap:10px}
+  .user{
+    display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+    padding:18px;border:1px solid rgba(143,163,191,.16);border-radius:14px;
+    background:rgba(13,22,40,.55);margin-bottom:12px;
+  }
+  .avatar{
+    width:44px;height:44px;border-radius:50%;flex:0 0 auto;
+    background:linear-gradient(135deg,rgba(45,212,191,.25),rgba(34,211,238,.25));
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:var(--accent);font-size:16px;
+  }
+  .user .meta{flex:1 1 200px;min-width:0}
+  .user .name{font-weight:700;font-size:15.5px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .user .email{color:var(--muted);font-size:13.5px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis}
+  .user .controls{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .ctl label{margin:0 0 6px;font-size:11.5px;text-transform:uppercase}
+  .ctl select{width:auto;padding:9px 12px;font-size:14px}
+  /* Toggle switch (Uiverse-style, recoloured) */
+  .switch{position:relative;display:inline-block;width:52px;height:29px}
+  .switch input{opacity:0;width:0;height:0}
+  .slider{position:absolute;inset:0;cursor:pointer;border-radius:999px;
+    background:rgba(143,163,191,.35);transition:.22s}
+  .slider:before{content:"";position:absolute;width:23px;height:23px;
+    left:3px;top:3px;border-radius:50%;background:#e6eef8;transition:.22s}
+  .switch input:checked + .slider{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .switch input:checked + .slider:before{transform:translateX(23px)}
+  .switch input:disabled + .slider{opacity:.5;cursor:not-allowed}
+  .badge{font-size:11px;font-weight:800;letter-spacing:.6px;padding:4px 9px;
+    border-radius:999px;text-transform:uppercase}
+  .badge-admin{background:rgba(45,212,191,.16);color:var(--accent);
+    border:1px solid rgba(45,212,191,.45)}
+  .badge-user{background:rgba(143,163,191,.14);color:var(--muted);
+    border:1px solid rgba(143,163,191,.35)}
+  .status{color:var(--muted);font-size:14px;padding:8px 2px}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#0f1e33;border:1px solid var(--border);color:var(--text);
+    padding:12px 20px;border-radius:12px;font-size:14px;opacity:0;
+    pointer-events:none;transition:.25s;box-shadow:0 16px 40px rgba(0,0,0,.5);
+    max-width:92vw;text-align:center;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .hidden{display:none!important}
+  @media (max-width:560px){
+    .card{padding:22px 18px}
+    .user .controls{width:100%;justify-content:space-between}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="mark" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#04241f" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2v4"/><path d="M12 18v4"/><path d="M2 12h4"/><path d="M18 12h4"/>
+        <circle cx="12" cy="12" r="3.2"/>
+        <circle cx="12" cy="4" r="1.6" fill="#04241f"/><circle cx="12" cy="20" r="1.6" fill="#04241f"/>
+        <circle cx="4" cy="12" r="1.6" fill="#04241f"/><circle cx="20" cy="12" r="1.6" fill="#04241f"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Admin Panel</h1>
+      <p>Network device tracker — user permissions</p>
+    </div>
+  </div>
+
+  <!-- Login -->
+  <section id="loginView" class="card">
+    <h2>Sign in</h2>
+    <p class="sub">Admin accounts only. Use the same email and password as the app.</p>
+    <form id="loginForm">
+      <label for="email">Email address</label>
+      <input id="email" type="email" autocomplete="username" required placeholder="you@example.com">
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+      <button id="loginBtn" class="btn btn-primary" type="submit">Sign in</button>
+      <div id="loginError" class="error" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- Admin -->
+  <section id="adminView" class="card hidden">
+    <div class="toolbar">
+      <div class="who">Signed in as <b id="whoEmail"></b></div>
+      <div class="actions">
+        <button id="refreshBtn" class="btn btn-ghost" type="button">Refresh</button>
+        <button id="signOutBtn" class="btn btn-ghost" type="button">Sign out</button>
+      </div>
+    </div>
+    <h2>Users</h2>
+    <p class="sub">Change a role or switch an account off — it applies immediately in the app.</p>
+    <div id="usersStatus" class="status">Loading users…</div>
+    <div id="usersList"></div>
+    <div id="adminError" class="error" role="alert"></div>
+  </section>
+</div>
+
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+  const SUPABASE_URL = "https://iaubpurwluctyqbdjvvb.supabase.co";
+  // Publishable (anon) key — safe in the browser; Row Level Security
+  // in Supabase decides what each signed-in user may read or change.
+  const SUPABASE_ANON_KEY = "sb_publishable_RmB_Gjdf-9DW__KzAkQ2sQ_avkMKMIC";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const $ = (id) => document.getElementById(id);
+  let currentUserId = null;
+
+  function friendly(error) {
+    const m = ((error && error.message) || "").toLowerCase();
+    if (m.includes("invalid login credentials")) return "Incorrect email or password.";
+    if (m.includes("email not confirmed")) return "Please confirm your email first, then sign in.";
+    if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Wait a minute and try again.";
+    if (m.includes("failed to fetch") || m.includes("network")) return "No internet connection. Check your connection and try again.";
+    return "Something went wrong. Please try again.";
+  }
+  function showError(id, msg) { const el = $(id); el.textContent = msg; el.classList.add("show"); }
+  function hideError(id) { $(id).classList.remove("show"); }
+  let toastTimer = null;
+  function toast(msg) {
+    const el = $("toast"); el.textContent = msg; el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+  function initials(name, email) {
+    const src = (name || email || "?").trim();
+    return src.split(/\s+/).slice(0, 2).map(s => s[0].toUpperCase()).join("") || "?";
+  }
+
+  async function enterAdmin(user) {
+    const { data: profile, error } = await sb
+      .from("profiles").select("id,email,full_name,role,is_active")
+      .eq("id", user.id).single();
+    if (error || !profile || profile.role !== "admin" || profile.is_active === false) {
+      await sb.auth.signOut();
+      currentUserId = null;
+      $("adminView").classList.add("hidden");
+      $("loginView").classList.remove("hidden");
+      showError("loginError", "Admin access only. This account does not have admin permission.");
+      return false;
+    }
+    currentUserId = user.id;
+    $("whoEmail").textContent = profile.email || user.email;
+    $("loginView").classList.add("hidden");
+    $("adminView").classList.remove("hidden");
+    await loadUsers();
+    return true;
+  }
+
+  async function loadUsers() {
+    hideError("adminError");
+    $("usersStatus").textContent = "Loading users…";
+    $("usersStatus").classList.remove("hidden");
+    const { data, error } = await sb
+      .from("profiles").select("id,email,full_name,role,is_active,created_at")
+      .order("created_at", { ascending: true });
+    if (error) {
+      $("usersStatus").classList.add("hidden");
+      showError("adminError", friendly(error));
+      return;
+    }
+    $("usersStatus").classList.add("hidden");
+    const list = $("usersList");
+    list.innerHTML = "";
+    if (!data || data.length === 0) {
+      $("usersStatus").textContent = "No users yet.";
+      $("usersStatus").classList.remove("hidden");
+      return;
+    }
+    for (const u of data) list.appendChild(userRow(u));
+  }
+
+  function userRow(u) {
+    const row = document.createElement("div");
+    row.className = "user";
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = initials(u.full_name, u.email);
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    const name = document.createElement("div");
+    name.className = "name";
+    name.textContent = u.full_name || "No name";
+    const email = document.createElement("div");
+    email.className = "email";
+    email.textContent = u.email || "";
+    meta.append(name, email);
+
+    const badge = document.createElement("span");
+    badge.className = "badge " + (u.role === "admin" ? "badge-admin" : "badge-user");
+    badge.textContent = u.role === "admin" ? "Admin" : "User";
+
+    const controls = document.createElement("div");
+    controls.className = "controls";
+
+    const roleCtl = document.createElement("div");
+    roleCtl.className = "ctl";
+    const roleLabel = document.createElement("label");
+    roleLabel.textContent = "Role";
+    const roleSelect = document.createElement("select");
+    for (const [value, text] of [["user", "User"], ["admin", "Admin"]]) {
+      const opt = document.createElement("option");
+      opt.value = value; opt.textContent = text;
+      if (u.role === value) opt.selected = true;
+      roleSelect.appendChild(opt);
+    }
+    roleSelect.addEventListener("change", async () => {
+      roleSelect.disabled = true;
+      const { error } = await sb.from("profiles")
+        .update({ role: roleSelect.value }).eq("id", u.id);
+      roleSelect.disabled = false;
+      if (error) {
+        roleSelect.value = u.role;
+        showError("adminError", friendly(error));
+      } else {
+        u.role = roleSelect.value;
+        badge.className = "badge " + (u.role === "admin" ? "badge-admin" : "badge-user");
+        badge.textContent = u.role === "admin" ? "Admin" : "User";
+        toast("Role updated for " + (u.email || "user") + ".");
+      }
+    });
+    roleCtl.append(roleLabel, roleSelect);
+
+    const activeCtl = document.createElement("div");
+    activeCtl.className = "ctl";
+    const activeLabel = document.createElement("label");
+    activeLabel.textContent = "Active";
+    const switchLabel = document.createElement("label");
+    switchLabel.className = "switch";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = u.is_active !== false;
+    const slider = document.createElement("span");
+    slider.className = "slider";
+    checkbox.addEventListener("change", async () => {
+      checkbox.disabled = true;
+      const { error } = await sb.from("profiles")
+        .update({ is_active: checkbox.checked }).eq("id", u.id);
+      checkbox.disabled = false;
+      if (error) {
+        checkbox.checked = !checkbox.checked;
+        showError("adminError", friendly(error));
+      } else {
+        u.is_active = checkbox.checked;
+        toast((u.email || "User") + (checkbox.checked ? " activated." : " deactivated."));
+      }
+    });
+    switchLabel.append(checkbox, slider);
+    activeCtl.append(activeLabel, switchLabel);
+
+    controls.append(roleCtl, activeCtl);
+    row.append(avatar, meta, badge, controls);
+    return row;
+  }
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    hideError("loginError");
+    const btn = $("loginBtn");
+    btn.disabled = true; btn.textContent = "Signing in…";
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({
+        email: $("email").value.trim(),
+        password: $("password").value,
+      });
+      if (error) { showError("loginError", friendly(error)); return; }
+      await enterAdmin(data.user);
+    } catch (err) {
+      showError("loginError", friendly(err));
+    } finally {
+      btn.disabled = false; btn.textContent = "Sign in";
+    }
+  });
+
+  $("refreshBtn").addEventListener("click", loadUsers);
+  $("signOutBtn").addEventListener("click", async () => {
+    await sb.auth.signOut();
+    currentUserId = null;
+    $("adminView").classList.add("hidden");
+    $("loginView").classList.remove("hidden");
+    $("password").value = "";
+    toast("Signed out.");
+  });
+
+  // Restore an existing session on page load (still admin-checked).
+  (async () => {
+    const { data } = await sb.auth.getSession();
+    if (data && data.session && data.session.user) {
+      await enterAdmin(data.session.user);
+    }
+  })();
+</script>
+</body>
+</html>

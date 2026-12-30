@@ -2,9 +2,8 @@
 // Brutalism input, adapted from the NEONPLAY website to Flutter: 2px
 // neon-blue border, hard offset pink shadow, and on focus the field
 // presses down (translateY + smaller shadow) like the CSS original.
-// Icons are Lucide (lucide.dev), not Material icons.
+// Premium Material icons.
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
@@ -106,7 +105,7 @@ class _BrutalistTextFieldState extends State<BrutalistTextField> {
                   ? IconButton(
                       tooltip: _obscureText ? 'Show password' : 'Hide password',
                       icon: Icon(
-                        _obscureText ? LucideIcons.eyeOff : LucideIcons.eye,
+                        _obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
                         color: AppColors.muted,
                       ),
                       onPressed: () =>

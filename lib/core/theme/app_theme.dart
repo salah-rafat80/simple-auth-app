@@ -1,16 +1,16 @@
 import 'package:flutter/material.dart';
 
-/// NEONPLAY neon theme: dark navy background, neon blue + pink accents.
-/// Same design tokens as the NEONPLAY website
-/// (assets/css/main.css in that project).
+/// Premium network-operations theme: deep slate-navy background,
+/// teal primary accent and cyan secondary. Calm, professional,
+/// built for a network device tracker — not a game UI.
 abstract final class AppColors {
-  static const Color background = Color(0xFF05050A);
-  static const Color card = Color(0xE6050A1A); // rgba(5,10,26,0.90)
-  static const Color field = Color(0xD905050A); // rgba(5,5,10,0.85)
-  static const Color text = Color(0xFFEEF4FF);
-  static const Color muted = Color(0xFFA8C4E8);
-  static const Color accent = Color(0xFF0096FF); // neon blue
-  static const Color accent2 = Color(0xFFFF69B4); // neon pink
+  static const Color background = Color(0xFF071018);
+  static const Color card = Color(0xE60D1B26);
+  static const Color field = Color(0xD90A1620);
+  static const Color text = Color(0xFFE6F2F5);
+  static const Color muted = Color(0xFF8FB3C2);
+  static const Color accent = Color(0xFF14B8A6); // teal
+  static const Color accent2 = Color(0xFF22D3EE); // cyan
 }
 
 abstract final class AppTheme {
@@ -40,7 +40,7 @@ abstract final class AppTheme {
         bodyMedium: TextStyle(color: AppColors.text),
       ),
       snackBarTheme: SnackBarThemeData(
-        backgroundColor: const Color(0xFF0A1430),
+        backgroundColor: const Color(0xFF0D2231),
         contentTextStyle: const TextStyle(color: AppColors.text),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(10),

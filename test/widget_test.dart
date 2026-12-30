@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:simple_auth_app/app.dart';
 import 'package:simple_auth_app/features/auth/domain/entities/app_user.dart';
 import 'package:simple_auth_app/features/auth/domain/repositories/auth_repository.dart';
@@ -163,7 +162,7 @@ void main() {
     expect(find.text('Normal User'), findsOneWidget);
     expect(find.text('Active'), findsWidgets);
 
-    await tester.tap(find.byIcon(LucideIcons.arrowLeft));
+    await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();

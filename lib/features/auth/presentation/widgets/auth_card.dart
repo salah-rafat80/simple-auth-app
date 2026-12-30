@@ -3,7 +3,6 @@
 // neon-blue border, hard offset pink shadow, dark navy card. Colors and
 // geometry follow assets/css/auth-form.css in that project.
 import 'package:flutter/material.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_theme.dart';
 
@@ -36,7 +35,7 @@ class AuthCard extends StatelessWidget {
 }
 
 /// Logo mark + title + subtitle at the top of the card. The gamepad is a
-/// Lucide icon (lucide.dev), not a Material icon.
+/// Material radar icon.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({super.key, required this.title, required this.subtitle});
 
@@ -67,7 +66,7 @@ class AuthHeader extends StatelessWidget {
             ],
           ),
           child: const Icon(
-            LucideIcons.gamepad2,
+            Icons.radar,
             color: Colors.white,
             size: 32,
           ),

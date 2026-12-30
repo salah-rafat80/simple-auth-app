@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../auth/domain/entities/app_user.dart';
@@ -22,12 +21,12 @@ class AdminPage extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Admin Panel'),
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
         ),
         actions: [
           IconButton(
-            icon: const Icon(LucideIcons.refreshCw),
+            icon: const Icon(Icons.refresh),
             tooltip: 'Refresh',
             onPressed: () => context.read<AdminCubit>().loadUsers(),
           ),
@@ -102,7 +101,7 @@ class _UserCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                user.isAdmin ? LucideIcons.shieldCheck : LucideIcons.user,
+                user.isAdmin ? Icons.admin_panel_settings_outlined : Icons.person_outline,
                 color: AppColors.accent,
               ),
               const SizedBox(width: 10),
@@ -140,7 +139,7 @@ class _UserCard extends StatelessWidget {
                   color: AppColors.text,
                 ),
                 icon: const Icon(
-                  LucideIcons.chevronDown,
+                  Icons.keyboard_arrow_down,
                   color: AppColors.accent,
                 ),
                 underline: const SizedBox.shrink(),

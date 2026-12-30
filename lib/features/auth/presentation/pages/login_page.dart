@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
@@ -84,7 +83,7 @@ class _LoginPageState extends State<LoginPage> {
                           controller: _emailController,
                           label: 'Email address',
                           hint: 'you@example.com',
-                          icon: LucideIcons.mail,
+                          icon: Icons.mail_outline,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.email],
@@ -95,7 +94,7 @@ class _LoginPageState extends State<LoginPage> {
                           controller: _passwordController,
                           label: 'Password',
                           hint: 'Enter your password',
-                          icon: LucideIcons.lock,
+                          icon: Icons.lock_outline,
                           isPassword: true,
                           textInputAction: TextInputAction.done,
                           autofillHints: const [AutofillHints.password],

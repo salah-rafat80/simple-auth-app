@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
@@ -54,7 +53,7 @@ class _SignUpPageState extends State<SignUpPage> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         leading: IconButton(
-          icon: const Icon(LucideIcons.arrowLeft),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
         ),
       ),
@@ -90,7 +89,7 @@ class _SignUpPageState extends State<SignUpPage> {
                           controller: _nameController,
                           label: 'Full name',
                           hint: 'Enter your full name',
-                          icon: LucideIcons.user,
+                          icon: Icons.person_outline,
                           keyboardType: TextInputType.name,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.name],
@@ -101,7 +100,7 @@ class _SignUpPageState extends State<SignUpPage> {
                           controller: _emailController,
                           label: 'Email address',
                           hint: 'you@example.com',
-                          icon: LucideIcons.mail,
+                          icon: Icons.mail_outline,
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.email],
@@ -112,7 +111,7 @@ class _SignUpPageState extends State<SignUpPage> {
                           controller: _passwordController,
                           label: 'Password',
                           hint: 'At least 6 characters',
-                          icon: LucideIcons.lock,
+                          icon: Icons.lock_outline,
                           isPassword: true,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.newPassword],
@@ -123,7 +122,7 @@ class _SignUpPageState extends State<SignUpPage> {
                           controller: _confirmPasswordController,
                           label: 'Confirm password',
                           hint: 'Repeat your password',
-                          icon: LucideIcons.lockKeyhole,
+                          icon: Icons.lock_outline,
                           isPassword: true,
                           textInputAction: TextInputAction.done,
                           autofillHints: const [AutofillHints.newPassword],
