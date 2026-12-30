@@ -1,5 +1,3 @@
-import 'package:supabase_flutter/supabase_flutter.dart';
-
 import '../../../../core/errors/auth_failure.dart';
 import '../../../../core/errors/friendly_error.dart';
 import '../../domain/entities/app_user.dart';
