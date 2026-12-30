@@ -1,0 +1,82 @@
+name: Build and release APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (for example v1.0.0)"
+        required: true
+        default: "v1.0.0"
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create env.json from repository secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::error::Missing SUPABASE_URL or SUPABASE_ANON_KEY repository secrets."
+            exit 1
+          fi
+          printf '{"SUPABASE_URL":"%s","SUPABASE_ANON_KEY":"%s"}' \
+            "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > env.json
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze and test
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Build release APK
+        run: flutter build apk --release --dart-define-from-file=env.json
+
+      - name: Name the APK with the release tag
+        id: apk
+        run: |
+          TAG="${{ inputs.tag || github.ref_name }}"
+          NAME="simple-auth-app-${TAG}.apk"
+          cp build/app/outputs/flutter-apk/app-release.apk "$NAME"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release with the APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.apk.outputs.tag }}
+          name: Simple Auth App ${{ steps.apk.outputs.tag }}
+          body: |
+            Download the APK below and install it directly on your Android phone.
+
+            Includes: NEONPLAY-style login and create-account screens,
+            Supabase authentication, home screen, and an admin panel
+            (roles + active switch) for admin accounts.
+
+            Note: this APK is signed with the debug key for direct
+            installation/testing, not for Google Play publishing.
+          files: ${{ steps.apk.outputs.name }}
