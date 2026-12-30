@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../../../core/theme/app_theme.dart';
 import '../../../../core/utils/validators.dart';
-import '../bloc/auth_bloc.dart';
-import '../widgets/auth_header.dart';
-import '../widgets/auth_text_field.dart';
+import '../cubit/auth_cubit.dart';
+import '../widgets/auth_card.dart';
+import '../widgets/brutalist_text_field.dart';
+import '../widgets/gradient_auth_button.dart';
+import '../widgets/neo_tokyo_background.dart';
 import 'sign_up_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -28,11 +32,9 @@ class _LoginPageState extends State<LoginPage> {
 
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
-    context.read<AuthBloc>().add(
-      LoginSubmitted(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      ),
+    context.read<AuthCubit>().signIn(
+      email: _emailController.text.trim(),
+      password: _passwordController.text,
     );
   }
 
@@ -45,100 +47,104 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: BlocListener<AuthBloc, AuthState>(
-          listener: (context, state) {
-            if (state is AuthSuccess && !state.isSignUp) {
-              _showMessage(state.message);
-              context.read<AuthBloc>().add(const AuthReset());
-            } else if (state is AuthFailure) {
-              _showMessage(state.message);
-              context.read<AuthBloc>().add(const AuthReset());
-            }
-          },
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const AuthHeader(
-                        title: 'Welcome back',
-                        subtitle: 'Sign in to your account to continue.',
-                      ),
-                      const SizedBox(height: 32),
-                      AuthTextField(
-                        controller: _emailController,
-                        label: 'Email address',
-                        hint: 'you@example.com',
-                        icon: Icons.email_outlined,
-                        keyboardType: TextInputType.emailAddress,
-                        textInputAction: TextInputAction.next,
-                        autofillHints: const [AutofillHints.email],
-                        validator: Validators.email,
-                      ),
-                      const SizedBox(height: 20),
-                      AuthTextField(
-                        controller: _passwordController,
-                        label: 'Password',
-                        hint: 'Enter your password',
-                        icon: Icons.lock_outline_rounded,
-                        isPassword: true,
-                        textInputAction: TextInputAction.done,
-                        autofillHints: const [AutofillHints.password],
-                        validator: Validators.password,
-                        onFieldSubmitted: (_) => _submit(),
-                      ),
-                      Align(
-                        alignment: Alignment.centerRight,
-                        child: TextButton(
-                          onPressed: () => _showMessage(
-                            'Password reset is not available yet.',
-                          ),
-                          child: const Text('Forgot password?'),
+      body: NeoTokyoBackground(
+        child: SafeArea(
+          child: BlocListener<AuthCubit, AuthState>(
+            listener: (context, state) {
+              if (state.isSignUp) return;
+              if (state.status == AuthStatus.success ||
+                  state.status == AuthStatus.failure) {
+                _showMessage(state.message ?? '');
+                context.read<AuthCubit>().reset();
+              }
+            },
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(20),
+                child: AuthCard(
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const AuthHeader(
+                          title: 'Welcome back',
+                          subtitle: 'Sign in to your account to continue.',
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      BlocBuilder<AuthBloc, AuthState>(
-                        builder: (context, state) {
-                          final isLoading = state is AuthLoading;
-                          return FilledButton(
-                            onPressed: isLoading ? null : _submit,
-                            child: isLoading
-                                ? const SizedBox(
-                                    width: 22,
-                                    height: 22,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.5,
-                                    ),
-                                  )
-                                : const Text('Sign In'),
-                          );
-                        },
-                      ),
-                      const SizedBox(height: 24),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          const Text("Don't have an account?"),
-                          TextButton(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => const SignUpPage(),
-                                ),
-                              );
-                            },
-                            child: const Text('Create account'),
+                        const SizedBox(height: 28),
+                        BrutalistTextField(
+                          controller: _emailController,
+                          label: 'Email address',
+                          hint: 'you@example.com',
+                          icon: LucideIcons.mail,
+                          keyboardType: TextInputType.emailAddress,
+                          textInputAction: TextInputAction.next,
+                          autofillHints: const [AutofillHints.email],
+                          validator: Validators.email,
+                        ),
+                        const SizedBox(height: 18),
+                        BrutalistTextField(
+                          controller: _passwordController,
+                          label: 'Password',
+                          hint: 'Enter your password',
+                          icon: LucideIcons.lock,
+                          isPassword: true,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          validator: Validators.password,
+                          onFieldSubmitted: (_) => _submit(),
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: () => _showMessage(
+                              'Password reset is not available yet.',
+                            ),
+                            child: const Text(
+                              'Forgot password?',
+                              style: TextStyle(color: AppColors.accent2),
+                            ),
                           ),
-                        ],
-                      ),
-                    ],
+                        ),
+                        const SizedBox(height: 6),
+                        BlocBuilder<AuthCubit, AuthState>(
+                          builder: (context, state) {
+                            return GradientAuthButton(
+                              label: 'Sign In',
+                              isLoading: state.isLoading && !state.isSignUp,
+                              onPressed: _submit,
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            const Text(
+                              "Don't have an account?",
+                              style: TextStyle(color: AppColors.muted),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => const SignUpPage(),
+                                  ),
+                                );
+                              },
+                              child: const Text(
+                                'Create account',
+                                style: TextStyle(
+                                  color: AppColors.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

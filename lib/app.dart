@@ -11,7 +11,7 @@ class SimpleAuthApp extends StatelessWidget {
     return MaterialApp(
       title: 'Simple Auth',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
+      theme: AppTheme.dark,
       home: const LoginPage(),
     );
   }

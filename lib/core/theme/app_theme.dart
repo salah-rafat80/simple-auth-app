@@ -1,45 +1,52 @@
 import 'package:flutter/material.dart';
 
+/// NEONPLAY neon theme: dark navy background, neon blue + pink accents.
+/// Same design tokens as the NEONPLAY website
+/// (assets/css/main.css in that project).
+abstract final class AppColors {
+  static const Color background = Color(0xFF05050A);
+  static const Color card = Color(0xE6050A1A); // rgba(5,10,26,0.90)
+  static const Color field = Color(0xD905050A); // rgba(5,5,10,0.85)
+  static const Color text = Color(0xFFEEF4FF);
+  static const Color muted = Color(0xFFA8C4E8);
+  static const Color accent = Color(0xFF0096FF); // neon blue
+  static const Color accent2 = Color(0xFFFF69B4); // neon pink
+}
+
 abstract final class AppTheme {
-  static ThemeData get light {
+  static ThemeData get dark {
     final colorScheme = ColorScheme.fromSeed(
-      seedColor: const Color(0xFF4F46E5),
-      brightness: Brightness.light,
-    );
+      seedColor: AppColors.accent,
+      brightness: Brightness.dark,
+    ).copyWith(primary: AppColors.accent, secondary: AppColors.accent2);
 
     return ThemeData(
       useMaterial3: true,
       fontFamily: 'Roboto',
+      brightness: Brightness.dark,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: const Color(0xFFF6F7FB),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: colorScheme.outlineVariant),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide(color: colorScheme.primary, width: 1.6),
-        ),
+      scaffoldBackgroundColor: AppColors.background,
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: AppColors.text,
       ),
-      filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-          ),
-          textStyle: const TextStyle(
-            fontFamily: 'Roboto',
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-          ),
+      textTheme: const TextTheme(
+        headlineMedium: TextStyle(
+          color: AppColors.text,
+          fontWeight: FontWeight.w900,
         ),
+        bodyLarge: TextStyle(color: AppColors.muted),
+        bodyMedium: TextStyle(color: AppColors.text),
+      ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: const Color(0xFF0A1430),
+        contentTextStyle: const TextStyle(color: AppColors.text),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+          side: const BorderSide(color: AppColors.accent, width: 1.5),
+        ),
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }

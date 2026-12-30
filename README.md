@@ -5,30 +5,75 @@ A simple Flutter app with two screens, all in English:
 - **Login** — email and password with validation and a show/hide password toggle.
 - **Create Account** — full name, email, password, and confirm password with validation.
 
-State management uses **Bloc** (`flutter_bloc`). There is no backend yet:
-submissions are simulated in `AuthBloc` and always succeed once the form is
-valid, which makes it easy to plug in a real API or Firebase later.
+Authentication is real, powered by **Supabase Auth**, with a `profiles`
+table in the Supabase Postgres database (one row per user, created by a
+trigger on sign-up, protected by Row Level Security).
 
-## Project structure
+## Design
+
+NEONPLAY neon theme (dark navy, neon blue + pink) with real
+[Uiverse.io](https://uiverse.io) components adapted to Flutter, the same
+ones used on the NEONPLAY website:
+
+- Neo Tokyo Grid letter background — by
+  [solowzrd](https://uiverse.io/solowzrd/wet-lionfish-63)
+- Brutalism auth form (card, inputs, gradient button) — by
+  [mi-series](https://uiverse.io/mi-series/spotty-goose-56)
+
+Icons are [Lucide](https://lucide.dev) (`lucide_icons_flutter`), not
+Material icons.
+
+## Architecture
+
+Clean Architecture, state management with **Cubit** (`flutter_bloc`):
 
 ```
 lib/
-  main.dart
+  main.dart                 Supabase init + dependency wiring
   app.dart
   core/
+    config/supabase_config.dart
+    errors/auth_failure.dart
     theme/app_theme.dart
     utils/validators.dart
-  features/auth/presentation/
-    bloc/        auth_bloc.dart, auth_event.dart, auth_state.dart
-    pages/       login_page.dart, sign_up_page.dart
-    widgets/     auth_header.dart, auth_text_field.dart
+  features/auth/
+    domain/
+      entities/app_user.dart
+      repositories/auth_repository.dart
+      usecases/auth_usecases.dart
+    data/
+      models/app_user_model.dart
+      datasources/supabase_auth_data_source.dart
+      repositories/auth_repository_impl.dart
+    presentation/
+      cubit/auth_cubit.dart, auth_state.dart
+      pages/login_page.dart, sign_up_page.dart
+      widgets/neo_tokyo_background.dart, auth_card.dart,
+              brutalist_text_field.dart, gradient_auth_button.dart
+supabase/migrations/        SQL for the profiles table + RLS + trigger
 ```
+
+## Supabase setup (free tier is enough)
+
+1. Create a free project at [supabase.com](https://supabase.com)
+   (Free plan: 500 MB database, 50,000 monthly active auth users).
+2. In the dashboard, open **SQL Editor** and run
+   `supabase/migrations/20261230000000_create_profiles.sql`.
+3. Open **Project Settings -> API** and copy the Project URL and the
+   anon/publishable key.
+4. Copy `env.example.json` to `env.json` and fill in your values.
+   `env.json` is git-ignored; never commit real keys.
+5. Optional, for testing without email confirmation: **Authentication ->
+   Providers -> Email** and turn off "Confirm email". With it on, new
+   users must click the confirmation link before signing in (the free
+   built-in mailer only sends to your team addresses, so use custom
+   SMTP for real users).
 
 ## Run
 
 ```bash
 flutter pub get
-flutter run
+flutter run --dart-define-from-file=env.json
 ```
 
 ## Test
