@@ -1,3 +1,5 @@
+import '../../../core/errors/auth_failure.dart';
+import '../../../core/errors/friendly_error.dart';
 import '../../auth/data/datasources/supabase_auth_data_source.dart';
 import '../../auth/data/models/app_user_model.dart';
 import '../../auth/domain/entities/app_user.dart';
@@ -10,20 +12,32 @@ class AdminRepositoryImpl implements AdminRepository {
 
   @override
   Future<List<AppUser>> listUsers() async {
-    final rows = await _dataSource.fetchAllProfiles();
-    return rows.map(AppUserModel.fromProfile).toList();
+    try {
+      final rows = await _dataSource.fetchAllProfiles();
+      return rows.map(AppUserModel.fromProfile).toList();
+    } catch (error) {
+      throw AuthFailure(friendlyErrorMessage(error));
+    }
   }
 
   @override
-  Future<void> setRole(String userId, UserRole role) {
-    return _dataSource.updateProfilePermissions(
-      userId,
-      role: role == UserRole.admin ? 'admin' : 'user',
-    );
+  Future<void> setRole(String userId, UserRole role) async {
+    try {
+      await _dataSource.updateProfilePermissions(
+        userId,
+        role: role == UserRole.admin ? 'admin' : 'user',
+      );
+    } catch (error) {
+      throw AuthFailure(friendlyErrorMessage(error));
+    }
   }
 
   @override
-  Future<void> setActive(String userId, bool isActive) {
-    return _dataSource.updateProfilePermissions(userId, isActive: isActive);
+  Future<void> setActive(String userId, bool isActive) async {
+    try {
+      await _dataSource.updateProfilePermissions(userId, isActive: isActive);
+    } catch (error) {
+      throw AuthFailure(friendlyErrorMessage(error));
+    }
   }
 }

@@ -1,6 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../../core/errors/auth_failure.dart';
+import '../../../../core/errors/friendly_error.dart';
 import '../../domain/entities/app_user.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../datasources/supabase_auth_data_source.dart';
@@ -34,8 +35,10 @@ class AuthRepositoryImpl implements AuthRepository {
         );
       }
       return appUser;
-    } on AuthException catch (error) {
-      throw AuthFailure(_friendlyMessage(error));
+    } on AuthFailure {
+      rethrow;
+    } catch (error) {
+      throw AuthFailure(friendlyErrorMessage(error));
     }
   }
 
@@ -64,8 +67,10 @@ class AuthRepositoryImpl implements AuthRepository {
         user: AppUserModel.fromSupabase(user, profile: profile),
         needsEmailConfirmation: false,
       );
-    } on AuthException catch (error) {
-      throw AuthFailure(_friendlyMessage(error));
+    } on AuthFailure {
+      rethrow;
+    } catch (error) {
+      throw AuthFailure(friendlyErrorMessage(error));
     }
   }
 
@@ -79,24 +84,4 @@ class AuthRepositoryImpl implements AuthRepository {
     return AppUserModel.fromSupabase(user);
   }
 
-  String _friendlyMessage(AuthException error) {
-    final message = error.message.toLowerCase();
-    if (message.contains('invalid login credentials')) {
-      return 'Incorrect email or password.';
-    }
-    if (message.contains('already registered') ||
-        message.contains('already exists')) {
-      return 'An account with this email already exists. Try signing in.';
-    }
-    if (message.contains('email not confirmed')) {
-      return 'Please confirm your email first, then sign in.';
-    }
-    if (message.contains('password should be')) {
-      return 'Password is too weak. Use at least 6 characters.';
-    }
-    if (message.contains('rate limit') || message.contains('too many')) {
-      return 'Too many attempts. Wait a minute and try again.';
-    }
-    return error.message;
-  }
 }
