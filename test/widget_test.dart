@@ -10,6 +10,7 @@ import 'package:simple_auth_app/features/auth/presentation/cubit/auth_cubit.dart
 import 'package:simple_auth_app/features/admin/domain/admin_repository.dart';
 import 'package:simple_auth_app/features/admin/presentation/cubit/admin_cubit.dart';
 import 'package:simple_auth_app/features/auth/presentation/widgets/gradient_auth_button.dart';
+import 'package:simple_auth_app/features/updates/data/update_checker.dart';
 
 /// In-memory repository so widget tests never touch the network.
 class FakeAuthRepository implements AuthRepository {
@@ -65,6 +66,7 @@ class FakeAdminRepository implements AdminRepository {
 }
 
 void main() {
+  updateCheckerTests();
   Future<void> pumpApp(WidgetTester tester) async {
     tester.view.physicalSize = const Size(800, 1400);
     tester.view.devicePixelRatio = 1;
@@ -180,5 +182,20 @@ void main() {
     await expectation;
     expect(cubit.state.user?.fullName, 'Salah Rafat');
     await cubit.close();
+  });
+}
+
+
+void updateCheckerTests() {
+  group('UpdateChecker.isNewerVersion', () {
+    test('detects newer patch, minor and major', () {
+      expect(UpdateChecker.isNewerVersion('1.0.1', '1.0.0'), isTrue);
+      expect(UpdateChecker.isNewerVersion('1.1.0', '1.0.9'), isTrue);
+      expect(UpdateChecker.isNewerVersion('2.0.0', '1.9.9'), isTrue);
+    });
+    test('same or older is not an update', () {
+      expect(UpdateChecker.isNewerVersion('1.0.0', '1.0.0'), isFalse);
+      expect(UpdateChecker.isNewerVersion('1.0.0', '1.0.1'), isFalse);
+    });
   });
 }

@@ -10,6 +10,7 @@ import '../../../auth/domain/repositories/auth_repository.dart';
 import '../../../auth/presentation/widgets/auth_card.dart';
 import '../../../auth/presentation/widgets/gradient_auth_button.dart';
 import '../../../auth/presentation/widgets/neo_tokyo_background.dart';
+import '../../../updates/presentation/update_banner.dart';
 
 /// Shown after a successful sign-in. Admins also get the Admin Panel
 /// button; normal users never see it (and Supabase RLS would refuse
@@ -32,6 +33,7 @@ class HomePage extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const UpdateBanner(),
                     AuthHeader(
                       title: name == null || name.isEmpty
                           ? 'Welcome!'

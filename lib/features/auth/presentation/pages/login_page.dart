@@ -10,6 +10,7 @@ import '../widgets/brutalist_text_field.dart';
 import '../widgets/gradient_auth_button.dart';
 import '../widgets/neo_tokyo_background.dart';
 import '../../../home/presentation/pages/home_page.dart';
+import '../../../updates/presentation/update_banner.dart';
 import 'sign_up_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -73,6 +74,7 @@ class _LoginPageState extends State<LoginPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        const UpdateBanner(),
                         const AuthHeader(
                           title: 'Welcome back',
                           subtitle: 'Sign in to your account to continue.',
