@@ -34,8 +34,8 @@ class AuthCard extends StatelessWidget {
   }
 }
 
-/// Logo mark + title + subtitle at the top of the card. The gamepad is a
-/// Material radar icon.
+/// Logo mark + title + subtitle at the top of the card. Pulse/signal
+/// logo (chosen by Salah), Material monitor-heart icon.
 class AuthHeader extends StatelessWidget {
   const AuthHeader({super.key, required this.title, required this.subtitle});
 
@@ -66,7 +66,7 @@ class AuthHeader extends StatelessWidget {
             ],
           ),
           child: const Icon(
-            Icons.radar,
+            Icons.monitor_heart_outlined,
             color: Colors.white,
             size: 32,
           ),
@@ -79,7 +79,7 @@ class AuthHeader extends StatelessWidget {
             color: AppColors.text,
             fontSize: 26,
             fontWeight: FontWeight.w900,
-            shadows: [Shadow(color: Color(0x8C0096FF), blurRadius: 18)],
+            shadows: [Shadow(color: Color(0x6614B8A6), blurRadius: 18)],
           ),
         ),
         const SizedBox(height: 6),
