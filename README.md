@@ -102,3 +102,18 @@ flutter run --dart-define-from-file=env.json
 flutter analyze
 flutter test
 ```
+
+## IT Tickets (internal SAWATA ticketing)
+
+Primary entry is now the IT ticket login (Emp ID + password) against the
+internal SAWATA IT Ticketing System at `http://192.168.21.231/ticketing/`.
+It only works on the company network; off-network it fails with a friendly
+message. The app keeps a real session on the site (manual cookie jar),
+discovers the site's forms/fields at runtime from the live HTML (form
+attribute names are not hard-coded), lists pending tickets with
+status/factory filters + search, auto-refreshes every 60 seconds, and
+posts Action/Status updates and new tickets back to the site. Credentials
+are stored in secure storage for silent session restore. Android cleartext
+HTTP is allowed only to 192.168.21.231 (network security config).
+Network Tracker / Supabase sign-in remains available from the login screen
+under "Network tools".

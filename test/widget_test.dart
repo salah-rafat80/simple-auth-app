@@ -10,6 +10,59 @@ import 'package:simple_auth_app/features/admin/domain/admin_repository.dart';
 import 'package:simple_auth_app/features/admin/presentation/cubit/admin_cubit.dart';
 import 'package:simple_auth_app/features/auth/presentation/widgets/gradient_auth_button.dart';
 import 'package:simple_auth_app/features/updates/data/update_checker.dart';
+import 'package:simple_auth_app/features/tickets/domain/ticket.dart';
+import 'package:simple_auth_app/features/tickets/domain/ticket_repository.dart';
+import 'package:simple_auth_app/features/tickets/presentation/cubit/tickets_cubit.dart';
+
+class FakeTicketRepository implements TicketRepository {
+  @override
+  Future<String?> login({
+    required String empId,
+    required String password,
+  }) async => 'Tester - IT';
+  @override
+  Future<String?> restoreSession() async => null;
+  @override
+  Future<List<Ticket>> fetchTickets({String? status, String? factory}) async =>
+      const [
+        Ticket(
+          issueNo: '1213',
+          type: 'Printer',
+          detail: 'Change ribbon',
+          status: 'Waiting List',
+          department: 'RNF - PPIC',
+          factory: 'RNF',
+        ),
+      ];
+  @override
+  Future<TicketFormData> fetchUpdateForm(Ticket ticket) async => TicketFormData(
+    action: Uri.parse('http://x/updateticket.php'),
+    method: 'post',
+    fields: const [],
+  );
+  @override
+  Future<void> submitUpdate(
+    TicketFormData form, {
+    required String action,
+    required String status,
+    String? type,
+  }) async {}
+  @override
+  Future<TicketFormData> fetchCreateForm() async => TicketFormData(
+    action: Uri.parse('http://x/newticket.php'),
+    method: 'post',
+    fields: const [],
+  );
+  @override
+  Future<void> submitCreate(
+    TicketFormData form, {
+    required String factory,
+    required String type,
+    required String detail,
+  }) async {}
+  @override
+  Future<void> logout() async {}
+}
 
 /// In-memory repository so widget tests never touch the network.
 class FakeAuthRepository implements AuthRepository {
@@ -78,6 +131,9 @@ void main() {
           RepositoryProvider<AdminRepository>.value(
             value: FakeAdminRepository(),
           ),
+          RepositoryProvider<TicketRepository>.value(
+            value: FakeTicketRepository(),
+          ),
         ],
         child: MultiBlocProvider(
           providers: [
@@ -85,6 +141,7 @@ void main() {
               create: (_) => AuthCubit(SignIn(repository), SignUp(repository)),
             ),
             BlocProvider(create: (_) => AdminCubit(FakeAdminRepository())),
+            BlocProvider(create: (_) => TicketsCubit(FakeTicketRepository())),
           ],
           child: const SimpleAuthApp(),
         ),
@@ -92,27 +149,50 @@ void main() {
     );
   }
 
-  testWidgets('shows the login screen first', (tester) async {
+  testWidgets('shows the ticket login screen first', (tester) async {
     await pumpApp(tester);
+    await tester.pump();
 
-    expect(find.text('Welcome back'), findsOneWidget);
-    expect(find.text('Email address'), findsOneWidget);
+    expect(find.text('IT Tickets'), findsOneWidget);
+    expect(find.text('Emp ID'), findsOneWidget);
     expect(find.text('Password'), findsOneWidget);
     expect(find.widgetWithText(GradientAuthButton, 'Sign In'), findsOneWidget);
   });
 
-  testWidgets('validates empty login form', (tester) async {
+  testWidgets('validates empty ticket login form', (tester) async {
     await pumpApp(tester);
+    await tester.pump();
 
     await tester.tap(find.widgetWithText(GradientAuthButton, 'Sign In'));
     await tester.pump();
 
-    expect(find.text('Please enter your email address'), findsOneWidget);
+    expect(find.text('Please enter your Emp ID'), findsOneWidget);
     expect(find.text('Please enter your password'), findsOneWidget);
   });
 
-  testWidgets('navigates to create account and back', (tester) async {
+  testWidgets('ticket login opens the dashboard', (tester) async {
     await pumpApp(tester);
+    await tester.pump();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), '9999');
+    await tester.enterText(fields.at(1), 'secret');
+    await tester.tap(find.widgetWithText(GradientAuthButton, 'Sign In'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('#1213'), findsOneWidget);
+    expect(find.text('Waiting List'), findsWidgets);
+  });
+
+  Future<void> openNetworkTools(WidgetTester tester) async {
+    await pumpApp(tester);
+    await tester.pump();
+    await tester.tap(find.text('Network tools (Supabase sign-in)'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('navigates to create account and back', (tester) async {
+    await openNetworkTools(tester);
 
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
@@ -128,7 +208,7 @@ void main() {
   });
 
   testWidgets('signing up returns to the login screen', (tester) async {
-    await pumpApp(tester);
+    await openNetworkTools(tester);
 
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
@@ -146,7 +226,7 @@ void main() {
   });
 
   testWidgets('admin sees the admin panel with all users', (tester) async {
-    await pumpApp(tester);
+    await openNetworkTools(tester);
 
     final fields = find.byType(TextFormField);
     await tester.enterText(fields.at(0), 'salah.test@example.com');
@@ -166,7 +246,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
-    expect(find.text('Welcome back'), findsOneWidget);
+    // Sign out returns to the primary ticket login.
+    expect(find.text('IT Tickets'), findsOneWidget);
   });
 
   test('cubit emits loading then success on sign in', () async {
@@ -183,7 +264,6 @@ void main() {
     await cubit.close();
   });
 }
-
 
 void updateCheckerTests() {
   group('UpdateChecker.isNewerVersion', () {

@@ -12,6 +12,9 @@ import 'features/admin/domain/admin_repository.dart';
 import 'features/admin/presentation/cubit/admin_cubit.dart';
 import 'features/auth/domain/repositories/auth_repository.dart';
 import 'features/auth/presentation/cubit/auth_cubit.dart';
+import 'features/tickets/data/ticket_repository_impl.dart';
+import 'features/tickets/domain/ticket_repository.dart';
+import 'features/tickets/presentation/cubit/tickets_cubit.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -26,12 +29,14 @@ Future<void> main() async {
   final dataSource = SupabaseAuthDataSource();
   final authRepository = AuthRepositoryImpl(dataSource);
   final adminRepository = AdminRepositoryImpl(dataSource);
+  final ticketRepository = TicketRepositoryImpl();
 
   runApp(
     MultiRepositoryProvider(
       providers: [
         RepositoryProvider<AuthRepository>.value(value: authRepository),
         RepositoryProvider<AdminRepository>.value(value: adminRepository),
+        RepositoryProvider<TicketRepository>.value(value: ticketRepository),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -40,6 +45,7 @@ Future<void> main() async {
                 AuthCubit(SignIn(authRepository), SignUp(authRepository)),
           ),
           BlocProvider(create: (_) => AdminCubit(adminRepository)),
+          BlocProvider(create: (_) => TicketsCubit(ticketRepository)),
         ],
         child: const SimpleAuthApp(),
       ),
